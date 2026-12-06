@@ -46,7 +46,7 @@ export default function AdminProfile() {
     }
   }
 
-  const imgSrc = preview || (user?.profileImage ? `http://localhost:5000${user.profileImage}` : null)
+  const imgSrc = preview || (user?.profileImage ? `${import.meta.env.VITE_API_URL}${user.profileImage}` : null)
 
   return (
     <div className="flex min-h-screen bg-gray-50">

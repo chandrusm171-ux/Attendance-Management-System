@@ -160,7 +160,7 @@ export default function AdminUsers() {
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-indigo-100 overflow-hidden flex items-center justify-center shrink-0">
                         {u.profileImage ? (
-                          <img src={`http://localhost:5000${u.profileImage}`} alt="" className="w-full h-full object-cover" />
+                          <img src={`${import.meta.env.VITE_API_URL}${u.profileImage}`} alt="" className="w-full h-full object-cover" />
                         ) : (
                           <span className="text-indigo-500 text-xs font-bold">
                             {u.username?.[0]?.toUpperCase()}

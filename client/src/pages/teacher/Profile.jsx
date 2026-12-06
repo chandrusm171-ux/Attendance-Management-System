@@ -12,7 +12,7 @@ export default function TeacherProfile() {
     api.get('/auth/me').then(r => setUser(r.data))
   }, [])
 
-  const imgSrc = user?.profileImage ? `http://localhost:5000${user.profileImage}` : null
+  const imgSrc = user?.profileImage ? `${import.meta.env.VITE_API_URL}${user.profileImage}` : null
 
   const infoItems = [
     { icon: Mail, label: 'Email', value: teacher?.email },
