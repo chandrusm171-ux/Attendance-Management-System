@@ -57,7 +57,7 @@ export default function AdminProfile() {
         <div className="max-w-2xl">
           <div className="bg-white rounded-2xl shadow-sm border overflow-hidden mb-6">
             {/* Cover */}
-            <div className="h-28 bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600" />
+            <div className="h-28 bg-linear-to-r from-violet-600 via-indigo-600 to-blue-600" />
 
             <div className="px-6 pb-6">
               <div className="flex items-end gap-5 -mt-12 mb-4">
