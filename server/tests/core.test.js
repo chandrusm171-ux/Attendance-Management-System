@@ -1,0 +1,12 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {validDate,credentials,sameDepartment,riskForecast,summarize,today} from '../services/core.js'
+import {makeCode,hashCode,qrMatrix} from '../services/qr.js'
+import {csvCell} from '../../client/src/utils/csv.js'
+test('date validation rejects invalid calendar dates',()=>{assert(validDate('2024-02-29'));assert(!validDate('2026-02-29'));assert(!validDate('2026-12-32'));assert(!validDate('2026-1-01'));assert(validDate(today()))})
+test('valid credentials trim username and enforce bcrypt byte limits',()=>{assert.deepEqual(credentials({username:' john ',password:'password1'}),{username:'john',password:'password1'});assert.throws(()=>credentials({username:'john',password:'123'}));assert.throws(()=>credentials({username:'john',password:'😀'.repeat(19)}));assert.throws(()=>credentials({username:123,password:'password1'}))})
+test('department matching is normalized and rejects missing departments',()=>{assert(sameDepartment({department:' ECE '},{department:'ece'}));assert(!sameDepartment({department:'CSE'},{department:'ECE'}));assert(!sameDepartment({},{}))})
+test('risk needs five observations and respects boundary cases',()=>{assert.equal(riskForecast(4,4),null);assert.equal(riskForecast(0,10),100);assert.equal(riskForecast(20,20),0);assert(riskForecast(5,10)>riskForecast(9,10));assert.equal(riskForecast(10,10,100)>0,true)})
+test('attendance summary distinguishes missing data and computes recovery',()=>{assert.equal(summarize([]).rate,null);const r=summarize([{status:'Present'},{status:'Absent'}]);assert.equal(r.rate,50);assert.equal(r.needed,2);assert(r.below);assert.equal(summarize([{status:'Absent'}],100).needed,null);assert.equal(summarize([{status:'Present'}],100).needed,0)})
+test('QR code has 64 bits of random entropy, stable hash and valid square matrix',()=>{const code=makeCode();assert.match(code,/^[0-9A-F]{16}$/);assert.equal(hashCode(code),hashCode(code.toLowerCase()));assert.equal(hashCode(code).length,64);assert.notEqual(makeCode(),code);const matrix=qrMatrix('https://example.com/student/check-in?code='+code);assert(matrix.length>=21);assert(matrix.every(row=>row.length===matrix.length&&row.every(c=>typeof c==='boolean')))})
+test('CSV escaping blocks common spreadsheet formula injection',()=>{assert.equal(csvCell('=2+2'),'"\'=2+2"');assert.equal(csvCell('a"b'),'"a""b"');assert.equal(csvCell('John'),'"John"');assert.equal(csvCell('  @sum(1)'),'"\'  @sum(1)"')})

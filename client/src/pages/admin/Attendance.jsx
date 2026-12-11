@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import Sidebar from '../../components/Sidebar'
+import PageShell from '../../components/PageShell'
+import DataTable from '../../components/DataTable'
 import api from '../../utils/api'
+import {downloadCsv} from '../../utils/csv'
 import { Filter, Users, BookOpen, TrendingUp } from 'lucide-react'
 
 export default function AdminAttendance() {
@@ -9,6 +11,8 @@ export default function AdminAttendance() {
   const [students, setStudents] = useState([])
   const [filter, setFilter] = useState({ subjectId: '', studentId: '', date: '', status: '' })
   const [loading, setLoading] = useState(false)
+  const [editing,setEditing]=useState(null)
+  const correct=async r=>{const status=r.status==='Present'?'Absent':'Present';if(!confirm(`Change ${r.studentId?.fullName||'this student'} to ${status} for ${r.date}?`))return;setEditing(r._id);try{await api.put('/attendance/'+r._id,{status});await loadRecords()}catch(e){alert(e.response?.data?.message||'Could not update attendance.')}finally{setEditing(null)}}
 
   // Load subjects and students for filter dropdowns
   useEffect(() => {
@@ -48,10 +52,8 @@ export default function AdminAttendance() {
   const rate = records.length ? Math.round((present / records.length) * 100) : 0
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <Sidebar />
-      <main className="flex-1 p-8">
-        <h2 className="text-2xl font-bold text-gray-800 mb-6">Attendance Records</h2>
+    <PageShell description="Review and filter attendance across your institution.">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-6"><h2 className="text-2xl font-bold text-gray-800">Attendance Records</h2><button disabled={!records.length} className="bg-indigo-600 text-white px-4 py-2 rounded-xl" onClick={()=>downloadCsv('attendance-records.csv',[['Student','Roll','Subject','Date','Status'],...records.map(r=>[r.studentId?.fullName,r.studentId?.rollNumber,r.subjectId?.subjectName,r.date,r.status])])}>Export filtered CSV</button></div>
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-5 mb-6">
@@ -144,10 +146,10 @@ export default function AdminAttendance() {
               <p className="text-sm mt-1">Records appear here once teachers mark attendance</p>
             </div>
           ) : (
-            <table className="w-full text-sm">
+            <DataTable className="w-full text-sm">
               <thead className="bg-gray-50 border-b">
                 <tr>
-                  {['#', 'Student', 'Roll No', 'Subject', 'Date', 'Status'].map(h => (
+                  {['#', 'Student', 'Roll No', 'Subject', 'Date', 'Status','Correction'].map(h => (
                     <th key={h} className="text-left px-6 py-4 text-gray-600 font-semibold">{h}</th>
                   ))}
                 </tr>
@@ -169,13 +171,13 @@ export default function AdminAttendance() {
                         {r.status}
                       </span>
                     </td>
+                    <td className="px-6 py-4"><button disabled={editing!==null} onClick={()=>correct(r)} className="text-indigo-600 text-sm font-medium">{editing===r._id?'Saving…':'Change status'}</button></td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataTable>
           )}
         </div>
-      </main>
-    </div>
+    </PageShell>
   )
 }

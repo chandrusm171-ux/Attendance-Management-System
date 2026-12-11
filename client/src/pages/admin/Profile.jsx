@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import Sidebar from '../../components/Sidebar'
+import PageShell from '../../components/PageShell'
 import api from '../../utils/api'
 import { Camera, User, Shield, Users, GraduationCap, BookOpen } from 'lucide-react'
 
@@ -46,12 +46,10 @@ export default function AdminProfile() {
     }
   }
 
-  const imgSrc = preview || (user?.profileImage ? `${import.meta.env.VITE_API_URL}${user.profileImage}` : null)
+  const imgSrc = preview || (user?.profileImage ? `${user.profileImage}` : null)
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <Sidebar />
-      <main className="flex-1 p-8">
+    <PageShell description="Manage your administrator identity and profile image.">
         <h2 className="text-2xl font-bold text-gray-800 mb-6">Admin Profile</h2>
 
         <div className="max-w-2xl">
@@ -141,7 +139,6 @@ export default function AdminProfile() {
             </div>
           </div>
         </div>
-      </main>
-    </div>
+    </PageShell>
   )
 }

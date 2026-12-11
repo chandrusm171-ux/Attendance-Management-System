@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import Sidebar from '../../components/Sidebar'
+import PageShell from '../../components/PageShell'
 import api from '../../utils/api'
 import { User, Mail, Phone, BookOpen, Hash, GraduationCap, Building } from 'lucide-react'
 
@@ -8,11 +8,11 @@ export default function StudentProfile() {
   const [user, setUser] = useState(null)
 
   useEffect(() => {
-    api.get('/students/me').then(r => setStudent(r.data))
-    api.get('/auth/me').then(r => setUser(r.data))
+    api.get('/students/me').then(r => setStudent(r.data)).catch(()=>{})
+    api.get('/auth/me').then(r => setUser(r.data)).catch(()=>{})
   }, [])
 
-  const imgSrc = user?.profileImage ? `${import.meta.env.VITE_API_URL}${user.profileImage}` : null
+  const imgSrc = user?.profileImage ? `${user.profileImage}` : null
 
   const infoItems = [
     { icon: Hash, label: 'Roll Number', value: student?.rollNumber },
@@ -24,9 +24,7 @@ export default function StudentProfile() {
   ]
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <Sidebar />
-      <main className="flex-1 p-8">
+    <PageShell description="View your personal and academic information.">
         <h2 className="text-2xl font-bold text-gray-800 mb-6">My Profile</h2>
 
         <div className="max-w-2xl">
@@ -82,7 +80,6 @@ export default function StudentProfile() {
             </div>
           </div>
         </div>
-      </main>
-    </div>
+    </PageShell>
   )
 }

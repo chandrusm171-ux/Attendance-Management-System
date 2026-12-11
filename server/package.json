@@ -4,7 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon index.js",
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "node --test",
+    "audit:data": "node audit-data.js",
+    "seed:admin": "node seed.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

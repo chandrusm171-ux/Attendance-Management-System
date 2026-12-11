@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import Sidebar from '../../components/Sidebar'
+import PageShell from '../../components/PageShell'
+import { Skeleton } from '../../components/DashboardUI'
+import DataTable from '../../components/DataTable'
 import api from '../../utils/api'
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import { BookOpen, CheckCircle, XCircle, Percent } from 'lucide-react'
@@ -47,13 +49,11 @@ export default function StudentAttendance() {
   }).filter(s => s.total > 0)
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <Sidebar />
-      <main className="flex-1 p-8">
+    <PageShell description="Monitor your attendance and subject-wise progress.">
         <h2 className="text-2xl font-bold text-gray-800 mb-6">My Attendance</h2>
 
         {loading ? (
-          <p className="text-gray-400 text-center py-20">Loading attendance...</p>
+          <Skeleton/>
         ) : records.length === 0 ? (
           <div className="text-center py-20 text-gray-400">
             <BookOpen size={48} className="mx-auto mb-3 opacity-30" />
@@ -101,7 +101,7 @@ export default function StudentAttendance() {
                 {total > 0 && (
                   <ResponsiveContainer width="100%" height={200}>
                     <PieChart>
-                      <Pie data={chartData} cx="50%" cy="50%" outerRadius={75} dataKey="value">
+                      <Pie data={chartData} cx="50%" cy="50%" outerRadius={75} innerRadius={48} paddingAngle={3} dataKey="value">
                         <Cell fill="#22c55e" />
                         <Cell fill="#ef4444" />
                       </Pie>
@@ -170,7 +170,7 @@ export default function StudentAttendance() {
                   ))}
                 </select>
               </div>
-              <table className="w-full text-sm">
+              <DataTable className="w-full text-sm">
                 <thead className="bg-gray-50 border-b">
                   <tr>
                     {['#', 'Subject', 'Date', 'Status'].map(h => (
@@ -194,11 +194,10 @@ export default function StudentAttendance() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataTable>
             </div>
           </>
         )}
-      </main>
-    </div>
+    </PageShell>
   )
 }

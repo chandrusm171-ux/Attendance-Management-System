@@ -1,9 +1,6 @@
-import { Navigate, Outlet } from 'react-router-dom'
-
-export default function ProtectedRoute({ role }) {
-  const token = localStorage.getItem('token')
-  const userRole = localStorage.getItem('role')
-  if (!token) return <Navigate to="/login" />
-  if (role && userRole !== role) return <Navigate to="/login" />
-  return <Outlet />
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
+export default function ProtectedRoute({role}) {
+ const location=useLocation(),token=localStorage.getItem('token'),userRole=localStorage.getItem('role')
+ if(!token||role&&userRole!==role)return <Navigate replace to={'/login'+(location.pathname==='/student/check-in'?location.search:'')}/>
+ return <Outlet/>
 }

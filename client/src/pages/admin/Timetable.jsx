@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import Sidebar from '../../components/Sidebar'
+import PageShell from '../../components/PageShell'
+import Dialog from '../../components/Dialog'
+import DataTable from '../../components/DataTable'
 import api from '../../utils/api'
 import { X, Plus, Trash2, Clock } from 'lucide-react'
 
@@ -58,9 +60,7 @@ export default function AdminTimetable() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <Sidebar />
-      <main className="flex-1 p-8">
+    <PageShell description="Coordinate student and teacher schedules.">
         <h2 className="text-2xl font-bold text-gray-800 mb-6">Timetable Management</h2>
 
         {/* Tabs */}
@@ -77,7 +77,7 @@ export default function AdminTimetable() {
 
         {/* List */}
         <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
-          <table className="w-full text-sm">
+          <DataTable className="w-full text-sm">
             <thead className="bg-gray-50 border-b">
               <tr>
                 {['Name', type === 'student' ? 'Roll No' : 'Department', 'Slots', 'Action'].map(h => (
@@ -110,12 +110,12 @@ export default function AdminTimetable() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataTable>
         </div>
 
         {/* Modal */}
         {modal && selected && (
-          <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+          <Dialog label="Timetable editor" onClose={() => setModal(false)}>
             <div className="bg-white rounded-2xl p-6 w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
               <div className="flex justify-between items-center mb-5">
                 <div>
@@ -159,16 +159,15 @@ export default function AdminTimetable() {
               </button>
 
               {msg && (
-                <p className={`mb-3 text-sm text-center font-medium ${msg.includes('✅') ? 'text-green-600' : 'text-red-500'}`}>{msg}</p>
+                <p className={`mb-3 text-sm text-center font-medium ${/(?:saved|updated|created)!$/i.test(msg) ? 'text-green-600' : 'text-red-500'}`}>{msg}</p>
               )}
               <button onClick={submit} disabled={loading}
                 className="w-full bg-indigo-600 text-white py-3 rounded-xl hover:bg-indigo-700 font-semibold disabled:opacity-50">
                 {loading ? 'Saving...' : 'Save Timetable'}
               </button>
             </div>
-          </div>
+          </Dialog>
         )}
-      </main>
-    </div>
+    </PageShell>
   )
 }

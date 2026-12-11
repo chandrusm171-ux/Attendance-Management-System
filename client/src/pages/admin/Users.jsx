@@ -1,14 +1,18 @@
 import { useEffect, useState, useRef } from 'react'
-import Sidebar from '../../components/Sidebar'
+import PageShell from '../../components/PageShell'
+import Dialog from '../../components/Dialog'
+import DataTable from '../../components/DataTable'
+import RecordSearch from '../../components/RecordSearch'
 import api from '../../utils/api'
 import { Plus, Trash2, X, Camera, Pencil } from 'lucide-react'
 
 export default function AdminUsers() {
   const [users, setUsers] = useState([])
+  const [query,setQuery] = useState('')
   const [modal, setModal] = useState(false)
   const [editModal, setEditModal] = useState(false)
   const [editUser, setEditUser] = useState(null)
-  const [editForm, setEditForm] = useState({ username: '', password: '' })
+  const [editForm, setEditForm] = useState({ username: '', password: '', role: 'student' })
   const [form, setForm] = useState({ username: '', password: '', role: 'student' })
   const [loading, setLoading] = useState(false)
   const [editLoading, setEditLoading] = useState(false)
@@ -18,7 +22,7 @@ export default function AdminUsers() {
   const [activeUploadUser, setActiveUploadUser] = useState(null)
   const fileInputRef = useRef()
 
-  const load = () => api.get('/auth/users').then(r => setUsers(r.data))
+  const load = () => api.get('/auth/users').then(r => setUsers(r.data)).catch(()=>{})
   useEffect(() => { load() }, [])
 
   const handleUserPhotoUpload = async (e) => {
@@ -44,7 +48,7 @@ export default function AdminUsers() {
 
   const openEdit = (u) => {
     setEditUser(u)
-    setEditForm({ username: u.username, password: '' })
+    setEditForm({ username: u.username, password: '',role:u.role })
     setEditMsg('')
     setEditModal(true)
   }
@@ -54,10 +58,12 @@ export default function AdminUsers() {
       setEditMsg('Username is required')
       return
     }
+    if(editForm.role!==editUser.role&&!confirm(`Change ${editUser.username} from ${editUser.role} to ${editForm.role}? They must sign in again.`))return
     setEditLoading(true)
     try {
       await api.put(`/auth/users/${editUser._id}`, {
         username: editForm.username.trim(),
+        role:editForm.role,
         ...(editForm.password && { password: editForm.password })
       })
       setEditMsg('User updated!')
@@ -97,8 +103,7 @@ export default function AdminUsers() {
 
   const del = async id => {
     if (!confirm('Delete this user?')) return
-    await api.delete(`/auth/users/${id}`)
-    load()
+    try{await api.delete(`/auth/users/${id}`);load()}catch(e){alert(e.response?.data?.message||'Could not delete account.')}
   }
 
   const roleColor = role => ({
@@ -107,10 +112,10 @@ export default function AdminUsers() {
     student: 'bg-green-100 text-green-700'
   }[role])
 
+  const visible = users.filter(item => [item.username,item.role].some(value => String(value ?? '').toLowerCase().includes(query.trim().toLowerCase())))
+
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <Sidebar />
-      <main className="flex-1 p-8">
+    <PageShell description="Create and manage secure access for your academic community.">
         <div className="flex justify-between items-center mb-6">
           <div>
             <h2 className="text-2xl font-bold text-gray-800">User Accounts</h2>
@@ -145,7 +150,8 @@ export default function AdminUsers() {
 
         {/* Table */}
         <div className="bg-white rounded-2xl shadow-sm overflow-hidden border">
-          <table className="w-full text-sm">
+          <RecordSearch value={query} onChange={setQuery} count={visible.length} label="users"/>
+          <DataTable className="w-full text-sm">
             <thead className="bg-gray-50 border-b">
               <tr>
                 {['Username', 'Role', 'Created', 'Actions'].map(h => (
@@ -154,13 +160,13 @@ export default function AdminUsers() {
               </tr>
             </thead>
             <tbody>
-              {users.map(u => (
+              {visible.map(u => (
                 <tr key={u._id} className="border-b hover:bg-gray-50 transition-all">
                   <td className="px-6 py-4 font-medium text-gray-800">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-indigo-100 overflow-hidden flex items-center justify-center shrink-0">
                         {u.profileImage ? (
-                          <img src={`${import.meta.env.VITE_API_URL}${u.profileImage}`} alt="" className="w-full h-full object-cover" />
+                          <img src={`${u.profileImage}`} alt="" className="w-full h-full object-cover" />
                         ) : (
                           <span className="text-indigo-500 text-xs font-bold">
                             {u.username?.[0]?.toUpperCase()}
@@ -217,7 +223,7 @@ export default function AdminUsers() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataTable>
           {users.length === 0 && (
             <p className="text-center text-gray-400 py-12">No users yet. Create your first user!</p>
           )}
@@ -225,7 +231,7 @@ export default function AdminUsers() {
 
         {/* Create User Modal */}
         {modal && (
-          <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <Dialog label="Users editor" onClose={() => { setModal(false); setMsg('') }}>
             <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
               <div className="flex justify-between items-center mb-5">
                 <h3 className="font-bold text-lg text-gray-800">Create New User</h3>
@@ -255,12 +261,12 @@ export default function AdminUsers() {
                   <input value={form.password}
                     onChange={e => setForm({ ...form, password: e.target.value })}
                     placeholder="Set a password"
-                    type="text"
+                    type="password"
                     className="w-full border rounded-xl px-3 py-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
                 </div>
               </div>
               {msg && (
-                <p className={`mt-3 text-sm text-center font-medium ${msg.includes('✅') ? 'text-green-600' : 'text-red-500'}`}>
+                <p className={`mt-3 text-sm text-center font-medium ${/(?:saved|updated|created)!$/i.test(msg) ? 'text-green-600' : 'text-red-500'}`}>
                   {msg}
                 </p>
               )}
@@ -269,12 +275,12 @@ export default function AdminUsers() {
                 {loading ? 'Creating...' : 'Create User'}
               </button>
             </div>
-          </div>
+          </Dialog>
         )}
 
         {/* Edit User Modal */}
         {editModal && editUser && (
-          <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <Dialog label="Users editor" onClose={() => { setEditModal(false); setEditMsg('') }}>
             <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
               <div className="flex justify-between items-center mb-5">
                 <div>
@@ -287,6 +293,8 @@ export default function AdminUsers() {
                   className="text-gray-400 hover:text-gray-600"><X /></button>
               </div>
               <div className="space-y-4">
+                <label className="block text-sm text-gray-600 font-medium">Role<select aria-label="User role" value={editForm.role} disabled={editUser._id===localStorage.getItem('userId')} onChange={e=>setEditForm({...editForm,role:e.target.value})} className="w-full border rounded-xl px-3 py-2.5 mt-1"><option value="student">Student</option><option value="teacher">Teacher</option><option value="admin">Admin</option></select></label>
+                <p className="text-xs text-gray-500">Unlinked accounts can change roles. Linked profiles must be safely removed first; profiles with attendance history are protected.</p>
                 <div>
                   <label className="text-sm text-gray-600 font-medium">Username</label>
                   <input
@@ -304,13 +312,13 @@ export default function AdminUsers() {
                     value={editForm.password}
                     onChange={e => setEditForm({ ...editForm, password: e.target.value })}
                     placeholder="Enter new password"
-                    type="text"
+                    type="password"
                     className="w-full border rounded-xl px-3 py-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-400"
                   />
                 </div>
               </div>
               {editMsg && (
-                <p className={`mt-3 text-sm text-center font-medium ${editMsg.includes('✅') ? 'text-green-600' : 'text-red-500'}`}>
+                <p className={`mt-3 text-sm text-center font-medium ${/(?:saved|updated|created)!$/i.test(editMsg) ? 'text-green-600' : 'text-red-500'}`}>
                   {editMsg}
                 </p>
               )}
@@ -319,9 +327,8 @@ export default function AdminUsers() {
                 {editLoading ? 'Saving...' : 'Update User'}
               </button>
             </div>
-          </div>
+          </Dialog>
         )}
-      </main>
-    </div>
+    </PageShell>
   )
 }

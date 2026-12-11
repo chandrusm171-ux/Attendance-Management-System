@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import Sidebar from '../../components/Sidebar'
+import PageShell from '../../components/PageShell'
 import api from '../../utils/api'
 import { User, Mail, BookOpen, Award, Building } from 'lucide-react'
 
@@ -8,11 +8,11 @@ export default function TeacherProfile() {
   const [user, setUser] = useState(null)
 
   useEffect(() => {
-    api.get('/teachers/me').then(r => setTeacher(r.data))
-    api.get('/auth/me').then(r => setUser(r.data))
+    api.get('/teachers/me').then(r => setTeacher(r.data)).catch(()=>{})
+    api.get('/auth/me').then(r => setUser(r.data)).catch(()=>{})
   }, [])
 
-  const imgSrc = user?.profileImage ? `${import.meta.env.VITE_API_URL}${user.profileImage}` : null
+  const imgSrc = user?.profileImage ? `${user.profileImage}` : null
 
   const infoItems = [
     { icon: Mail, label: 'Email', value: teacher?.email },
@@ -21,9 +21,7 @@ export default function TeacherProfile() {
   ]
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <Sidebar />
-      <main className="flex-1 p-8">
+    <PageShell description="View your professional details and assigned subjects.">
         <h2 className="text-2xl font-bold text-gray-800 mb-6">My Profile</h2>
 
         <div className="max-w-2xl">
@@ -92,7 +90,6 @@ export default function TeacherProfile() {
             </div>
           </div>
         </div>
-      </main>
-    </div>
+    </PageShell>
   )
 }

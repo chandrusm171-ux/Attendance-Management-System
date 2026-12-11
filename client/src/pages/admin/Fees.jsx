@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import Sidebar from '../../components/Sidebar'
+import PageShell from '../../components/PageShell'
+import Dialog from '../../components/Dialog'
+import DataTable from '../../components/DataTable'
 import api from '../../utils/api'
 import { X, DollarSign, CheckCircle, XCircle } from 'lucide-react'
 
@@ -50,9 +52,7 @@ export default function AdminFees() {
   const unpaidCount = students.filter(s => s.fees?.amount > 0 && !s.fees?.paid).length
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <Sidebar />
-      <main className="flex-1 p-8">
+    <PageShell description="Track assigned fees and payment status.">
         <h2 className="text-2xl font-bold text-gray-800 mb-6">Fees Management</h2>
 
         {/* Stats */}
@@ -76,7 +76,7 @@ export default function AdminFees() {
 
         {/* Table */}
         <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
-          <table className="w-full text-sm">
+          <DataTable className="w-full text-sm">
             <thead className="bg-gray-50 border-b">
               <tr>
                 {['Student', 'Roll No', 'Amount', 'Due Date', 'Status', 'Action'].map(h => (
@@ -113,12 +113,12 @@ export default function AdminFees() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataTable>
         </div>
 
         {/* Modal */}
         {modal && selected && (
-          <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <Dialog label="Fees editor" onClose={() => setModal(false)}>
             <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
               <div className="flex justify-between items-center mb-5">
                 <div>
@@ -169,16 +169,15 @@ export default function AdminFees() {
                 </div>
               </div>
               {msg && (
-                <p className={`mt-3 text-sm text-center font-medium ${msg.includes('✅') ? 'text-green-600' : 'text-red-500'}`}>{msg}</p>
+                <p className={`mt-3 text-sm text-center font-medium ${/(?:saved|updated|created)!$/i.test(msg) ? 'text-green-600' : 'text-red-500'}`}>{msg}</p>
               )}
               <button onClick={submit} disabled={loading}
                 className="mt-5 w-full bg-indigo-600 text-white py-3 rounded-xl hover:bg-indigo-700 font-semibold disabled:opacity-50">
                 {loading ? 'Saving...' : 'Save Fees'}
               </button>
             </div>
-          </div>
+          </Dialog>
         )}
-      </main>
-    </div>
+    </PageShell>
   )
 }

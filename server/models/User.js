@@ -9,6 +9,7 @@ const userSchema = new mongoose.Schema({
     enum: ['admin', 'teacher', 'student'],
     required: true
   },
+  sessionVersion: { type: Number, default: 0 },
   profileImage: { type: String, default: '' },
 }, { timestamps: true, collection: 'users' })
 

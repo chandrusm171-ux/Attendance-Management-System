@@ -8,4 +8,7 @@ const attendanceSchema = new mongoose.Schema({
   status: { type: String, enum: ['Present', 'Absent'], required: true },
 }, { timestamps: true })
 
+attendanceSchema.index({studentId:1,subjectId:1,date:1},{unique:true})
+attendanceSchema.index({teacherId:1,date:1})
+
 export default mongoose.model('Attendance', attendanceSchema)

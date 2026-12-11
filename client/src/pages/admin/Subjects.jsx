@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import Sidebar from '../../components/Sidebar'
+import PageShell from '../../components/PageShell'
+import Dialog from '../../components/Dialog'
 import api from '../../utils/api'
 import { Plus, Trash2, X, BookOpen, Pencil } from 'lucide-react'
 
@@ -15,8 +16,8 @@ export default function AdminSubjects() {
   const [editId, setEditId] = useState(null)
 
   const load = () => {
-    api.get('/subjects').then(r => setSubjects(r.data))
-    api.get('/teachers').then(r => setTeachers(r.data))
+    api.get('/subjects').then(r => setSubjects(r.data)).catch(()=>{})
+    api.get('/teachers').then(r => setTeachers(r.data)).catch(()=>{})
   }
   useEffect(() => { load() }, [])
 
@@ -66,8 +67,7 @@ export default function AdminSubjects() {
 
   const del = async id => {
     if (!confirm('Delete this subject?')) return
-    await api.delete(`/subjects/${id}`)
-    load()
+    try{await api.delete(`/subjects/${id}`);load()}catch(e){alert(e.response?.data?.message||'Could not delete subject.')}
   }
 
   const deptColors = {
@@ -80,9 +80,7 @@ export default function AdminSubjects() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <Sidebar />
-      <main className="flex-1 p-8">
+    <PageShell description="Organize courses, departments and assigned teachers.">
         <div className="flex justify-between items-center mb-6">
           <div>
             <h2 className="text-2xl font-bold text-gray-800">Subjects</h2>
@@ -141,7 +139,7 @@ export default function AdminSubjects() {
 
         {/* Modal */}
         {modal && (
-          <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <Dialog label="Subjects editor" onClose={() => { setModal(false); setMsg(''); setEditId(null) }}>
             <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
               <div className="flex justify-between items-center mb-5">
                 <h3 className="font-bold text-lg text-gray-800">
@@ -199,7 +197,7 @@ export default function AdminSubjects() {
               </div>
 
               {msg && (
-                <p className={`mt-3 text-sm text-center font-medium ${msg.includes('✅') ? 'text-green-600' : 'text-red-500'}`}>
+                <p className={`mt-3 text-sm text-center font-medium ${/(?:saved|updated|created)!$/i.test(msg) ? 'text-green-600' : 'text-red-500'}`}>
                   {msg}
                 </p>
               )}
@@ -209,9 +207,8 @@ export default function AdminSubjects() {
                 {loading ? 'Saving...' : editId ? 'Update Subject' : 'Create Subject'}
               </button>
             </div>
-          </div>
+          </Dialog>
         )}
-      </main>
-    </div>
+    </PageShell>
   )
 }
